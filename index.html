@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free browser-based developer tools by Fyre-Basq.">
+<title>Fyre-Basq | Developer Toolkit</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#080b14;--card:#131827;
+--text:#f1f5f9;--muted:#a0aec0;
+--border:#283044;--accent:#8b5cf6;
+}
+body.light{
+--bg:#eef2f7;--card:#fff;
+--text:#172033;--muted:#536075;
+--border:#d4dce8;
+}
+body{
+margin:0;font-family:system-ui,sans-serif;
+background:var(--bg);color:var(--text);
+transition:.3s;
+}
+header{
+display:flex;align-items:center;
+justify-content:space-between;
+padding:20px 5%;border-bottom:1px solid var(--border);
+}
+.logo{font-size:23px;font-weight:800;color:#a78bfa}
+.hero{text-align:center;padding:65px 20px}
+.hero h1{font-size:clamp(38px,7vw,70px);margin:12px 0;
+background:linear-gradient(90deg,#a78bfa,#38bdf8);
+-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--muted);line-height:1.7}
+.tag{color:#a78bfa;font-size:13px;letter-spacing:2px}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+gap:20px;max-width:1200px;margin:auto;padding:20px;
+}
+.card{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:20px;padding:24px;
+transition:transform .25s,border-color .25s;
+animation:appear .5s ease;
+}
+.card:hover{transform:translateY(-4px);border-color:#8b5cf6}
+@keyframes appear{
+from{opacity:0;transform:translateY(14px)}
+to{opacity:1;transform:translateY(0)}
+}
+h2{font-size:20px;margin:0 0 10px}
+p{color:var(--muted)}
+textarea,input,select{
+width:100%;padding:12px;
+border:1px solid var(--border);
+background:var(--bg);color:var(--text);
+border-radius:10px;margin:7px 0;font-size:16px;
+}
+textarea{min-height:115px;resize:vertical}
+button,.download{
+border:0;border-radius:10px;
+background:linear-gradient(135deg,#7c3aed,#2563eb);
+color:#fff;font-size:14px;font-weight:600;
+padding:12px 16px;margin:5px 3px 5px 0;
+cursor:pointer;text-decoration:none;display:inline-block;
+}
+button:active{transform:scale(.96)}
+.preview{height:110px;border-radius:12px;margin:10px 0}
+.palette{display:flex;gap:5px;margin:15px 0}
+.swatch{
+flex:1;min-height:85px;border-radius:8px;
+display:flex;align-items:end;justify-content:center;
+cursor:pointer;border:0;padding:5px;min-width:0;
+}
+.swatch span{font-size:9px;background:#000c;color:white;padding:4px;border-radius:4px}
+.status{min-height:22px;font-size:13px;color:var(--muted)}
+footer{text-align:center;padding:35px;color:var(--muted);border-top:1px solid var(--border);margin-top:45px}
+a{color:#a78bfa}
+label{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⚡ Fyre-Basq</div>
+<button id="theme">☀ Theme</button>
+</header>
+
+<section class="hero">
+<div class="tag">FREE · OPEN SOURCE · PRIVACY FIRST</div>
+<h1>Developer Toolkit</h1>
+<p>Essential tools for developers and creators.<br>
+Process your data directly in your browser.</p>
+</section>
+
+<main class="grid">
+
+<section class="card">
+<h2>🧩 JSON Formatter</h2>
+<p>Format, validate and minify JSON.</p>
+<textarea id="json" placeholder="Paste JSON here"></textarea>
+<button onclick="formatJSON(false)">Format</button>
+<button onclick="formatJSON(true)">Minify</button>
+<button onclick="copyText('json','jsonStatus')">Copy</button>
+<div class="status" id="jsonStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2>🎨 Gradient Generator</h2>
+<p>Create custom CSS gradients.</p>
+<label for="c1">First color</label>
+<input type="color" id="c1" value="#8b5cf6" oninput="gradient()">
+<label for="c2">Second color</label>
+<input type="color" id="c2" value="#2563eb" oninput="gradient()">
+<label for="angle">Angle</label>
+<input type="range" id="angle" min="0" max="360" value="135" oninput="gradient()">
+<div class="preview" id="gradientPreview"></div>
+<input id="gradientCode" readonly>
+<button onclick="copyText('gradientCode','gradientStatus')">Copy CSS</button>
+<div class="status" id="gradientStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2>🌈 Color Palette</h2>
+<p>Generate random colors. Tap a color to copy.</p>
+<div id="palette" class="palette"></div>
+<button onclick="generatePalette()">Generate Palette</button>
+<div class="status" id="paletteStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2>🔐 Password Generator</h2>
+<p>Generate passwords using secure browser randomness.</p>
+<label for="length">Password length</label>
+<input type="number" id="length" min="8" max="128" value="20">
+<input id="password" readonly placeholder="Generated password">
+<button onclick="passwordGen()">Generate</button>
+<button onclick="copyText('password','passwordStatus')">Copy</button>
+<div class="status" id="passwordStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2>🔄 Base64 Converter</h2>
+<p>Encode and decode UTF-8 text.</p>
+<textarea id="base64" placeholder="Enter your text"></textarea>
+<button onclick="convertBase64(false)">Encode</button>
+<button onclick="convertBase64(true)">Decode</button>
+<button onclick="copyText('base64','base64Status')">Copy</button>
+<div class="status" id="base64Status" role="status"></div>
+</section>
+
+<section class="card">
+<h2>📝 Text Analyzer</h2>
+<p>Count words, characters and lines.</p>
+<textarea id="textInput" placeholder="Type or paste text..." oninput="analyze()"></textarea>
+<p id="textStats" aria-live="polite">0 words · 0 characters · 0 lines</p>
+<button onclick="el('textInput').value='';analyze()">Clear</button>
+</section>
+
+<section class="card">
+<h2>🖼 Image Compressor</h2>
+<p>Compress or convert images locally.</p>
+<input type="file" id="imageFile" accept="image/*">
+<label for="format">Output format</label>
+<select id="format">
+<option value="image/jpeg">JPEG</option>
+<option value="image/webp">WebP</option>
+<option value="image/png">PNG</option>
+</select>
+<label for="quality">Quality (JPEG / WebP)</label>
+<input type="range" id="quality" min="10" max="100" value="70">
+<button onclick="compressImage()">Process Image</button>
+<a id="download" class="download" hidden>Download Image</a>
+<div class="status" id="imageStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2>🔗 URL Encoder</h2>
+<p>Encode or decode URL components.</p>
+<textarea id="urlText" placeholder="Enter text or encoded URL"></textarea>
+<button onclick="urlConvert(false)">Encode</button>
+<button onclick="urlConvert(true)">Decode</button>
+<button onclick="copyText('urlText','urlStatus')">Copy</button>
+<div class="status" id="urlStatus" role="status"></div>
+</section>
+
+</main>
+
+<footer>
+<p>Fyre-Basq Developer Toolkit</p>
+<p>Built for developers and creators.</p>
+<a href="https://github.com/fyrebasq-boop/Fyre-Basq">View source on GitHub</a>
+</footer>
+
+<script>
+const el=id=>document.getElementById(id);
+const status=(id,msg)=>el(id).textContent=msg;
+
+async function copyValue(value,id){
+try{
+await navigator.clipboard.writeText(value);
+status(id,'Copied successfully!');
+}catch(e){
+status(id,'Copy unavailable. Select and copy manually.');
+}
+}
+function copyText(id,s){
+copyValue(el(id).value,s);
+}
+
+function formatJSON(minify){
+try{
+el('json').value=JSON.stringify(
+JSON.parse(el('json').value),null,minify?0:2);
+status('jsonStatus','Valid JSON');
+}catch(e){
+status('jsonStatus','Invalid JSON: '+e.message);
+}
+}
+
+function gradient(){
+const value=`linear-gradient(${el('angle').value}deg, ${el('c1').value}, ${el('c2').value})`;
+el('gradientPreview').style.background=value;
+el('gradientCode').value='background: '+value+';';
+}
+
+function generatePalette(){
+el('palette').replaceChildren();
+for(let i=0;i<5;i++){
+const n=crypto.getRandomValues(new Uint32Array(1))[0];
+const color='#'+(n&0xffffff).toString(16).padStart(6,'0');
+const item=document.createElement('button');
+item.className='swatch';
+item.style.background=color;
+item.setAttribute('aria-label','Copy '+color);
+const label=document.createElement('span');
+label.textContent=color;
+item.appendChild(label);
+item.onclick=()=>copyValue(color,'paletteStatus');
+el('palette').appendChild(item);
+}
+}
+
+function passwordGen(){
+const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_-+';
+const length=Math.max(8,Math.min(128,Math.floor(Number(el('length').value)||20)));
+el('length').value=length;
+let result='';
+const limit=256-(256%chars.length);
+while(result.length<length){
+const random=crypto.getRandomValues(new Uint8Array(128));
+for(const n of random){
+if(n<limit)result+=chars[n%chars.length];
+if(result.length===length)break;
+}
+}
+el('password').value=result;
+status('passwordStatus','Password generated locally');
+}
+
+function convertBase64(decode){
+try{
+const input=el('base64').value;
+el('base64').value=decode?
+new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(input),c=>c.charCodeAt(0))):
+btoa(Array.from(new TextEncoder().encode(input),n=>String.fromCharCode(n)).join(''));
+status('base64Status','Conversion successful');
+}catch(e){
+status('base64Status','Invalid input');
+}
+}
+
+function analyze(){
+const text=el('textInput').value;
+const words=text.trim()?text.trim().split(/\s+/).length:0;
+el('textStats').textContent=
+`${words} words · ${Array.from(text).length} characters · ${text?text.split('\n').length:0} lines`;
+}
+
+function urlConvert(decode){
+try{
+el('urlText').value=decode?
+decodeURIComponent(el('urlText').value):
+encodeURIComponent(el('urlText').value);
+status('urlStatus','Conversion successful');
+}catch(e){
+status('urlStatus','Invalid URL encoding');
+}
+}
+
+let outputURL;
+async function compressImage(){
+const file=el('imageFile').files[0];
+el('download').hidden=true;
+if(!file){
+status('imageStatus','Select an image first.');
+return;
+}
+const source=URL.createObjectURL(file);
+try{
+const img=new Image();
+img.src=source;
+await img.decode();
+const scale=Math.min(1,4096/Math.max(img.width,img.height));
+const canvas=document.createElement('canvas');
+canvas.width=Math.max(1,Math.round(img.width*scale));
+canvas.height=Math.max(1,Math.round(img.height*scale));
+const ctx=canvas.getContext('2d');
+const type=el('format').value;
+if(type==='image/jpeg'){
+ctx.fillStyle='#ffffff';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,Number(el('quality').value)/100));
+if(!blob)throw Error('Conversion failed');
+if(outputURL)URL.revokeObjectURL(outputURL);
+outputURL=URL.createObjectURL(blob);
+const ext=blob.type.split('/')[1]||'png';
+el('download').href=outputURL;
+el('download').download='fyre-basq-image.'+ext;
+el('download').hidden=false;
+status('imageStatus',
+`Original: ${(file.size/1024).toFixed(1)} KB | Output: ${(blob.size/1024).toFixed(1)} KB`);
+}catch(e){
+status('imageStatus','Unable to process this image.');
+}finally{
+URL.revokeObjectURL(source);
+}
+}
+
+el('theme').onclick=()=>{
+document.body.classList.toggle('light');
+el('theme').textContent=document.body.classList.contains('light')?'🌙 Theme':'☀ Theme';
+};
+gradient();
+generatePalette();
+passwordGen();
+</script>
+</body>
+</html>
